@@ -66,59 +66,135 @@ static void normalize_data(
 
 
 void Data_work::data_output(
-    std::vector<output_data>* data_for_file, double &T)
+    std::vector<output_data>* data_for_file,
+    double &T)
 {
-const int observations = static_cast<int>(data_for_file->size());
 
-for (int steps = 0; steps < observations; ++steps)
-{
-    normalize_data(data_for_file->at(steps), static_configuration);
-}
+    const int observations =
+        static_cast<int>(data_for_file->size());
 
 
-double sum_e = 0.0;
+    int first_observation = time_termalization;
 
-double sum_M = 0.0;
-double sum_M_abs = 0.0;
-double sum_M_sqr = 0.0;
+    if (first_observation < 0)
+        first_observation = 0;
 
-for (int steps = 0; steps < observations; ++steps)
-{
-    //sum_e += data.e;
-
-    sum_M += data_for_file->at(steps).magnetization;
-    sum_M_abs += data_for_file->at(steps).abs_magnetization;
-    sum_M_sqr += data_for_file->at(steps).sqr_magnetization;
-}
+    const int time_observ =
+        observations - first_observation;
 
 
-const double observ = static_cast<double>(observations);
 
-const double e_avr = sum_e / observ;
-//
-const double M_avr = sum_M / observ;
-const double M_abs_avr = sum_M_abs / observ;
-const double M_sqr_avr = sum_M_sqr / observ;
+    double sum_M = 0.0;
+    double sum_M_abs = 0.0;
+    double sum_M_sqr = 0.0;
+    double sum_M_fourth = 0.0;
 
 
-std::stringstream file_name;
-     file_name << "data/T = " << T << " L = " << L << "_st = " << static_configuration <<".dat";
+    for (int steps = 0; steps < observations; ++steps)
+    {
+
+        output_data current = data_for_file->at(steps);
 
 
-std::ofstream output_file(file_name.str(), std::ios_base::trunc);
-output_file << std::fixed << std::setprecision(15) << "steps" << "\t";
-
-for (int steps = 0; steps < observations; ++steps)
-{
-    output_file << std::fixed << std::setprecision(15) << steps << "\t" <<
-    data_for_file->at(steps).magnetization << "\t" << 
-    data_for_file->at(steps).abs_magnetization << "\n";
-    //data_for_file->at(steps).e;
-}   
+        normalize_data(current, static_configuration);
 
 
-output_file.close();
+        if (steps < first_observation)
+            continue;
 
+        sum_M += current.magnetization;
+        sum_M_abs += current.abs_magnetization;
+        sum_M_sqr += current.sqr_magnetization;
+        sum_M_fourth += current.fourth_moment;
+    }
+
+
+    const double count =
+        static_cast<double>(time_observ);
+
+    const double M_avr =
+        sum_M / count;
+
+    const double M_abs_avr =
+        sum_M_abs / count;
+
+    const double M_sqr_avr =
+        sum_M_sqr / count;
+
+    const double M_fourth_avr =
+        sum_M_fourth / count;
+
+
+    const double N =
+        static_cast<double>(L) * L;
+
+
+    const double susceptibility =
+        (N / T) * (M_sqr_avr - M_avr * M_avr);
+    double binder_cumulant = 0.0;
+
+    if (M_sqr_avr > 0.0)
+    {
+        binder_cumulant =
+            1.0 - M_fourth_avr /
+            (3.0 * M_sqr_avr * M_sqr_avr);
+    }
+    else
+    {
+        binder_cumulant =
+            std::numeric_limits<double>::quiet_NaN();
+    }
+
+
+    std::cout
+        << std::fixed << std::setprecision(10)
+        << T << "\t"
+        << M_avr << "\t"
+        << susceptibility << "\t"
+        << binder_cumulant
+        << std::endl;
+
+
+    std::stringstream file_name;
+
+    file_name
+        << "data/T = " << T
+        << " L = " << L
+        << "_st = " << static_configuration
+        << ".dat";
+
+    std::ofstream output_file(
+        file_name.str(),
+        std::ios_base::trunc
+    );
+
+
+    output_file
+        << "steps\t"
+        << "m\t"
+        << "abs_m\t"
+        << "m2\t"
+        << "m4\n";
+
+    output_file
+        << std::fixed << std::setprecision(15);
+
+    for (int steps = 0; steps < observations; ++steps)
+    {
+        output_data current = data_for_file->at(steps);
+
+        normalize_data(current, static_configuration);
+
+        output_file
+            << steps << "\t"
+            << current.magnetization << "\t"
+            << current.abs_magnetization << "\t"
+            << current.sqr_magnetization << "\t"
+            << current.fourth_moment
+            << "\n";
+    }
+
+    output_file.close();
 }
 
 void Data_work::close()
