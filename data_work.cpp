@@ -79,26 +79,39 @@ for (int steps = 0; steps < observations; ++steps)
 double sum_e = 0.0;
 
 double sum_M = 0.0;
+double sum_M_2 = 0.0;
 double sum_M_abs = 0.0;
 double sum_M_sqr = 0.0;
+double sum_M_fourth_moment = 0.0;
+double sum_M_fourth_moment_average = 0.0;
+
+int time_observ = observations - time_termalization;
 
 for (int steps = 0; steps < observations; ++steps)
 {
     //sum_e += data.e;
-
+    if (steps > time_termalization)
+    {
     sum_M += data_for_file->at(steps).magnetization;
     sum_M_abs += data_for_file->at(steps).abs_magnetization;
-    sum_M_sqr += data_for_file->at(steps).sqr_magnetization;
+    sum_M_sqr += (data_for_file->at(steps).sqr_magnetization);
+    sum_M_2 += (sum_M*sum_M);
+    sum_M_fourth_moment += (data_for_file->at(steps).fourth_moment);
+    }
 }
 
 
+sum_M_2 = (sum_M*sum_M)/time_observ;
+sum_M_fourth_moment_average = sum_M_2*sum_M_2;
 const double observ = static_cast<double>(observations);
 
-const double e_avr = sum_e / observ;
+const double e_avr = sum_e / time_observ;
 //
-const double M_avr = sum_M / observ;
-const double M_abs_avr = sum_M_abs / observ;
-const double M_sqr_avr = sum_M_sqr / observ;
+const double M_avr = sum_M / time_observ;
+const double M_abs_avr = sum_M_abs / time_observ;
+const double M_sqr_avr = sum_M_sqr / time_observ;
+std::cout << T << "\t" << M_avr << "\t" << (sum_M_sqr - sum_M_2)/L*L  << "\t" <<1 - sum_M_fourth_moment/(3*sum_M_fourth_moment_average) << std::endl;
+
 
 
 std::stringstream file_name;

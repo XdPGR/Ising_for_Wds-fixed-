@@ -77,7 +77,7 @@ for (int i = 0; i < L; ++i)
 }
 
 m0 /= static_cast<double>(L * L);
-std::cout << "Initial magnetization = " << m0 << '\n';
+//std::cout << "Initial magnetization = " << m0 << '\n';
 		//std::string filename = folder + "/energy_step_" + std::to_string(step) +".txt";
 		//Data_work::init(filename);
 
@@ -128,7 +128,7 @@ int main()
     for (double t_int = T_start; t_int <= T_end; t_int+=dT) {
 
         //double T_current = t_int / 10.0;
-        std::cout << "Temperature: " << t_int << std::endl;
+       // std::cout << "Temperature: " << t_int << std::endl;
         algoritm_Metropolis(t_int);
     }
   
