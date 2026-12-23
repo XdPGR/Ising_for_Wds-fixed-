@@ -1,17 +1,18 @@
 #pragma once
 #include <fstream>
 #include <string>
-
-#include "./output_data.h"
+#include <vector>
+#include <sstream>
+#include "spin.h"
+#include "config.h"
+#include "output_data.h"
 
 class Data_work {
-// private:
-//     static std::ofstream outFile;
 public:
-    //static void init(const std::string& filename);
     static void update_output_data(spin const *const *const sp, output_data &data);
-    static void data_output(std::vector<output_data>* data_for_file, double &T);
-    static void close(); 
-
+    static void update_output_data(spin const *const *const sp, double E_total, long long M_total, output_data &data);
+    static void data_output(std::vector<output_data>* data_for_file, double Tval);
+    static void close();
+    static std::string summary_path();
+    static void reset_summary();
 };
- #include "./data_work.cpp"

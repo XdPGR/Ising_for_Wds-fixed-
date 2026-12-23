@@ -1,21 +1,17 @@
+#pragma once
+#include <string>
 
+inline int L = 16;
+inline double T = 2.269185;
+inline int J = 1;
 
-<<<<<<< HEAD
-const int  L = 16;
-const double T = 0;
-const int J = 1;
-const int maxMCS = 20000;
-const int static_configuration = 200;
-const int time_termalization = 2000;
-const double T_start = 2.0;
-=======
-const int  L = 64;
-const double T = 4.5;
-const int J = 1;
-const int maxMCS = 5000;
-const int static_configuration = 50;
-const int time_termalization = 500;
-const double T_start = 2.2;
->>>>>>> b1cae8ffb11409cd8ebbe6c9b9b9a63b85c24a9a
-const double T_end =2.4;
-const double dT = 0.01;
+inline int maxMCS = 20000;
+inline int static_configuration = 200;
+inline int time_termalization = 2000;
+
+inline double T_start = 1.5;
+inline double T_end = 3.0;
+inline double dT = 0.05;
+
+inline bool random_init = false;
+inline std::string run_tag = "";
